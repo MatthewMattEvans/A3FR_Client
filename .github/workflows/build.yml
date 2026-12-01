@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: windows-2022
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -40,5 +40,29 @@ jobs:
         with:
           name: A3FR_Client_x64
           path: |
+            build/Release/A3FR_Client_x64.dll
+            build/Release/A3FR_Client_x64.dll.sha256
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "A3FR_Client_x64 ${{ github.ref_name }}"
+          body: |
+            ## Arma 3 Fishers Reborn — Client Extension (`${{ github.ref_name }}`)
+
+            Native Windows x64 Arma 3 client extension (`A3FR_Client_x64.dll`) built reproducibly via GitHub Actions (MSVC 2022, C++17, `/MT`, `/GUARD:CF`, `/NXCOMPAT`, `/DYNAMICBASE`, `/HIGHENTROPYVA`).
+
+            ### Highlights
+            - Sandboxed HTTPS image caching from `fishersreborn.fr`
+            - In-game phone camera WIC JPEG compression & token-authenticated HTTPS upload
+            - Audio-only HTTPS radio streaming via Windows Media Foundation
+            - 3D cinema `.ogv`/`.ogg` local LRU caching with progress callbacks
+
+            ### Code Signing & Verification
+            Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+            See `A3FR_Client_x64.dll.sha256` attached below for binary verification and [BATTLEYE_SUBMISSION.md](https://github.com/MatthewMattEvans/A3FR_Client/blob/main/BATTLEYE_SUBMISSION.md) for the full PE audit.
+          files: |
             build/Release/A3FR_Client_x64.dll
             build/Release/A3FR_Client_x64.dll.sha256
