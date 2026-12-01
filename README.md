@@ -27,7 +27,20 @@ cmake --build build --config Release --parallel
 
 Output binary: `build\Release\A3FR_Client_x64.dll`.
 
-## Code Signing & License
+## Code Signing Policy
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+### Team Roles
+- **Committers and reviewers**: Project maintainers with write access to this GitHub repository.
+- **Approvers**: Repository owners (`MatthewMattEvans` / Arma 3 Fishers Reborn Lead Maintainers).
+
+All official releases are built deterministically from this public repository via GitHub Actions (`.github/workflows/build.yml`).
+
+## Privacy Policy
+`A3FR_Client_x64.dll` does **not** collect, store, or transmit any personal data, analytics, or telemetry.
+- All network requests are strictly initiated by explicit in-game actions (downloading cached UI/cinema assets from `fishersreborn.fr`, uploading an in-game screenshot explicitly taken by the player using a single-use server token, or streaming a radio station selected by the player).
+- Local cache files are stored solely in `%LOCALAPPDATA%\A3FR_Client\cache\` and can be cleared at any time.
+
+## License & BattlEye Compliance
 - Licensed under the [MIT License](LICENSE).
-- Free code signing for open-source releases via [SignPath.io](https://signpath.io) / SignPath Foundation (see `.github/workflows/build.yml`).
 - See [BATTLEYE_SUBMISSION.md](BATTLEYE_SUBMISSION.md) for the complete PE audit and BattlEye whitelisting dossier.
