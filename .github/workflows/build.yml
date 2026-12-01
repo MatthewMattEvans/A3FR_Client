@@ -1,0 +1,44 @@
+name: Build A3FR_Client_x64
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (MSVC x64)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Release x64
+        run: cmake --build build --config Release --parallel
+
+      - name: Run Smoke & Stress Test Suite
+        run: .\build\Release\a3fr_smoke_test.exe
+
+      - name: Compute SHA-256
+        shell: pwsh
+        run: |
+          $dll = "build\Release\A3FR_Client_x64.dll"
+          $hash = (Get-FileHash $dll -Algorithm SHA256).Hash
+          Write-Host "A3FR_Client_x64.dll SHA-256: $hash"
+          "$hash  A3FR_Client_x64.dll" | Out-File -Encoding ascii "build\Release\A3FR_Client_x64.dll.sha256"
+
+      - name: Upload Build Artifact (for SignPath / Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: A3FR_Client_x64
+          path: |
+            build/Release/A3FR_Client_x64.dll
+            build/Release/A3FR_Client_x64.dll.sha256
