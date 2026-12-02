@@ -35,7 +35,7 @@ jobs:
           Write-Host "A3FR_Client_x64.dll SHA-256: $hash"
           "$hash  A3FR_Client_x64.dll" | Out-File -Encoding ascii "build\Release\A3FR_Client_x64.dll.sha256"
 
-      - name: Upload Build Artifact (for SignPath / Release)
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: A3FR_Client_x64
@@ -59,9 +59,7 @@ jobs:
             - Audio-only HTTPS radio streaming via Windows Media Foundation
             - 3D cinema `.ogv`/`.ogg` local LRU caching with progress callbacks
 
-            ### Code Signing & Verification
-            Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
+            ### Verification
             See `A3FR_Client_x64.dll.sha256` attached below for binary verification and [BATTLEYE_SUBMISSION.md](https://github.com/MatthewMattEvans/A3FR_Client/blob/main/BATTLEYE_SUBMISSION.md) for the full PE audit.
           files: |
             build/Release/A3FR_Client_x64.dll

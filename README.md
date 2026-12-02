@@ -27,14 +27,8 @@ cmake --build build --config Release --parallel
 
 Output binary: `build\Release\A3FR_Client_x64.dll`.
 
-## Code Signing Policy
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-### Team Roles
-- **Committers and reviewers**: Project maintainers with write access to this GitHub repository.
-- **Approvers**: Repository owners (`MatthewMattEvans` / Arma 3 Fishers Reborn Lead Maintainers).
-
-All official releases are built deterministically from this public repository via GitHub Actions (`.github/workflows/build.yml`).
+## Reproducible Builds
+All official releases are built deterministically from this public repository via GitHub Actions (`.github/workflows/build.yml`) and published with their SHA-256 checksum (`A3FR_Client_x64.dll.sha256`).
 
 ## Privacy Policy
 `A3FR_Client_x64.dll` does **not** collect, store, or transmit any personal data, analytics, or telemetry.
