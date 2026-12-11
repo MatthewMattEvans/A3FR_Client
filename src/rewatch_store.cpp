@@ -351,6 +351,9 @@ std::string GetEventsWindowSqf(double tSec, double windowSec) {
         if (ev.tSec > tHi || count >= 40) {
             break;
         }
+        if (ev.type == "appearance") {
+            continue;
+        }
         if (!first) {
             out.push_back(',');
         }
@@ -365,6 +368,37 @@ std::string GetEventsWindowSqf(double tSec, double windowSec) {
                FmtNum(ev.y) + "," +
                FmtNum(ev.z) + "," +
                std::to_string(ev.dir) + "," +
+               SqfQuote(ev.meta);
+        out.push_back(']');
+    }
+    out.push_back(']');
+    return out;
+}
+
+std::string GetAppearancesSqf() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_clip.loaded || g_clip.events.empty()) {
+        return "[]";
+    }
+    std::string out = "[";
+    bool first = true;
+    int count = 0;
+    for (const auto& ev : g_clip.events) {
+        if (ev.type != "appearance" && ev.type != "veh_in") {
+            continue;
+        }
+        if (count >= 120) {
+            break;
+        }
+        if (!first) {
+            out.push_back(',');
+        }
+        first = false;
+        ++count;
+        out.push_back('[');
+        out += FmtNum(ev.tSec) + "," +
+               SqfQuote(ev.type) + "," +
+               SqfQuote(ev.actorCid) + "," +
                SqfQuote(ev.meta);
         out.push_back(']');
     }

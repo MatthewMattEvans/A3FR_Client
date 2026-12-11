@@ -33,6 +33,9 @@ std::string GetInterpolatedFrameSqf(double tSec);
 // [[tSec, type, actorName, targetName, x, y, z, dir, meta], ...]
 std::string GetEventsWindowSqf(double tSec, double windowSec);
 
+// Returns all appearance snapshots in the loaded clip: [[tSec, actorCid, appStr], ...]
+std::string GetAppearancesSqf();
+
 // Returns current in-memory clip status.
 StatusInfo GetStatus();
 

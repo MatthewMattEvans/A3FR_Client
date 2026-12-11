@@ -310,6 +310,10 @@ CommandResult DispatchCommand(const std::string& cmd, const std::vector<std::str
         return {0, rewatch::GetEventsWindowSqf(tSec, win)};
     }
 
+    if (cmd == "rewatch_appearances") {
+        return {0, rewatch::GetAppearancesSqf()};
+    }
+
     if (cmd == "rewatch_status") {
         const auto st = rewatch::GetStatus();
         return {0, "OK|loaded=" + std::to_string(st.loaded ? 1 : 0) +
