@@ -4,6 +4,7 @@
 #include "a3fr/media_cache.hpp"
 #include "a3fr/photo_upload.hpp"
 #include "a3fr/radio_player.hpp"
+#include "a3fr/rewatch_store.hpp"
 #include "a3fr/sandbox.hpp"
 #include "a3fr/version.hpp"
 #include "a3fr/worker.hpp"
@@ -266,7 +267,64 @@ CommandResult DispatchCommand(const std::string& cmd, const std::vector<std::str
         return {0, "QUEUED|" + reqId};
     }
 
+    // Phase 6: A3FR Rewatch - Async clip download & C++ 60 FPS frame interpolation.
+    if (cmd == "rewatch_load") {
+        if (args.size() < 2 || args[0].empty() || args[1].empty()) {
+            return {1, "ERR|missing_args"};
+        }
+        const std::string reqId = args[0];
+        const std::string url   = args[1];
+        const bool queued = WorkerQueue::Instance().Enqueue([reqId, url]() {
+            const auto res = rewatch::LoadClipFromUrl(url);
+            if (res.ok) {
+                CallbackDispatcher::Instance().Emit(reqId, "rewatch_loaded", res.payload);
+            } else {
+                CallbackDispatcher::Instance().EmitError(reqId, res.errorCode, res.errorDetail);
+            }
+        });
+        if (!queued) {
+            return {2, "ERR|queue_full"};
+        }
+        return {0, "QUEUED|" + reqId};
+    }
+
+    if (cmd == "rewatch_frame") {
+        if (args.empty() || args[0].empty()) {
+            return {1, "ERR|missing_time"};
+        }
+        double tSec = 0.0;
+        try { tSec = std::stod(args[0]); } catch (...) { return {1, "ERR|invalid_time"}; }
+        return {0, rewatch::GetInterpolatedFrameSqf(tSec)};
+    }
+
+    if (cmd == "rewatch_events") {
+        if (args.empty() || args[0].empty()) {
+            return {1, "ERR|missing_time"};
+        }
+        double tSec = 0.0;
+        double win  = 2.5;
+        try { tSec = std::stod(args[0]); } catch (...) { return {1, "ERR|invalid_time"}; }
+        if (args.size() >= 2 && !args[1].empty()) {
+            try { win = std::stod(args[1]); } catch (...) {}
+        }
+        return {0, rewatch::GetEventsWindowSqf(tSec, win)};
+    }
+
+    if (cmd == "rewatch_status") {
+        const auto st = rewatch::GetStatus();
+        return {0, "OK|loaded=" + std::to_string(st.loaded ? 1 : 0) +
+                   "|clip=" + std::to_string(st.clipId) +
+                   "|frames=" + std::to_string(st.frameCount) +
+                   "|events=" + std::to_string(st.eventCount)};
+    }
+
+    if (cmd == "rewatch_unload") {
+        rewatch::Unload();
+        return {0, "OK|unloaded"};
+    }
+
     if (cmd == "shutdown") {
+        rewatch::Unload();
         cinema::CancelActiveDownload();
         radio::RadioPlayer::Instance().Shutdown();
         WorkerQueue::Instance().Shutdown();

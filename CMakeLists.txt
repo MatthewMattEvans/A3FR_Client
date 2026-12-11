@@ -24,6 +24,7 @@ add_library(A3FR_Client SHARED
     src/photo_upload.cpp
     src/radio_player.cpp
     src/cinema_cache.cpp
+    src/rewatch_store.cpp
     src/router.cpp
     resources/version.rc
 )
