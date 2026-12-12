@@ -290,18 +290,30 @@ std::string GetInterpolatedFrameSqf(double tSec) {
         double iy = pa.y;
         double iz = pa.z;
         double idir = pa.dir;
+        const PlayerState* activeState = &pa;
 
         if (alpha > 0.0) {
             const auto it = mapB.find(pa.cid);
             if (it != mapB.end()) {
                 const PlayerState* pb = it->second;
-                const double dx = pb->x - ix;
-                const double dy = pb->y - iy;
-                if (std::hypot(dx, dy) <= kMaxInterpJumpM) {
-                    ix += dx * alpha;
-                    iy += dy * alpha;
-                    iz += (pb->z - iz) * alpha;
-                    idir = LerpAngleDeg(idir, pb->dir, alpha);
+                if (pa.vehCls != pb->vehCls) {
+                    // Never interpolate a vehicle toward a dismounted player (or vice versa): snap cleanly.
+                    if (alpha >= 0.35) {
+                        activeState = pb;
+                        ix = pb->x;
+                        iy = pb->y;
+                        iz = pb->z;
+                        idir = pb->dir;
+                    }
+                } else {
+                    const double dx = pb->x - ix;
+                    const double dy = pb->y - iy;
+                    if (std::hypot(dx, dy) <= kMaxInterpJumpM) {
+                        ix += dx * alpha;
+                        iy += dy * alpha;
+                        iz += (pb->z - iz) * alpha;
+                        idir = LerpAngleDeg(idir, pb->dir, alpha);
+                    }
                 }
             }
         }
@@ -311,20 +323,20 @@ std::string GetInterpolatedFrameSqf(double tSec) {
         }
         first = false;
         out.push_back('[');
-        out += SqfQuote(pa.cid) + "," +
-               SqfQuote(pa.name) + "," +
-               SqfQuote(pa.job) + "," +
+        out += SqfQuote(activeState->cid) + "," +
+               SqfQuote(activeState->name) + "," +
+               SqfQuote(activeState->job) + "," +
                FmtNum(ix) + "," +
                FmtNum(iy) + "," +
                FmtNum(iz) + "," +
                std::to_string(static_cast<int>(std::lround(idir))) + "," +
-               SqfQuote(pa.stance) + "," +
-               SqfQuote(pa.wep) + "," +
-               SqfQuote(pa.vehCls) + "," +
-               SqfQuote(pa.vehRole) + "," +
-               std::to_string(pa.spd) + "," +
-               std::to_string(pa.alive) + "," +
-               std::to_string(pa.cuffed);
+               SqfQuote(activeState->stance) + "," +
+               SqfQuote(activeState->wep) + "," +
+               SqfQuote(activeState->vehCls) + "," +
+               SqfQuote(activeState->vehRole) + "," +
+               std::to_string(activeState->spd) + "," +
+               std::to_string(activeState->alive) + "," +
+               std::to_string(activeState->cuffed);
         out.push_back(']');
     }
     out.push_back(']');
